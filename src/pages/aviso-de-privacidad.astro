@@ -1,0 +1,34 @@
+---
+/**
+ * aviso-de-privacidad.astro — Página obligatoria LFPDPPP
+ * 
+ * SETUP: Reemplazar todos los [CORCHETES] con datos reales del cliente.
+ * Copiar este archivo a src/pages/aviso-de-privacidad.astro en cada proyecto.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AvisoPrivacidad from '../components/AvisoPrivacidad.astro';
+---
+
+<BaseLayout
+  titulo="Aviso de Privacidad"
+  descripcion="Aviso de privacidad y protección de datos personales de Monse Lashes Studio – Especialistas en Miradas, en cumplimiento con la LFPDPPP."
+  schema={{
+    nombre: 'Monse Lashes Studio – Especialistas en Miradas',
+    descripcion: 'Estudio profesional dedicado al diseño de miradas a través de extensiones de pestañas de alta calidad, técnicas avanzadas de volumen y servicios de cuidado de cejas (brow lamination).',
+    telefono: '5544231890',
+    direccion: 'Calle Hugonotes, Col. Miguel Hidalgo, Tláhuac, CDMX',
+    ciudad: 'Tláhuac, CDMX',
+    tipoNegocio: 'BeautySalon',
+  }}
+  telefono="5544231890"
+  mensajeWa="Hola, tengo una pregunta sobre el aviso de privacidad"
+>
+  <AvisoPrivacidad
+    negocio="Monse Lashes Studio – Especialistas en Miradas"
+    domicilio="Calle Hugonotes, Col. Miguel Hidalgo, Tláhuac, CDMX"
+    email="contacto@monselashes.com"
+    telefono="55 4423 1890"
+    usaIA={true}
+    nombreIA="Son.ia"
+  />
+</BaseLayout>

@@ -1,0 +1,258 @@
+---
+/**
+ * T4 — Narrativo
+ * Intención: "Tenemos historia y personalidad — quiero que la sientan"
+ * Sectores default: belleza/spa, nail salon premium, comida artesanal
+ * Estructura: Hero cinema 70vh → Historia/quiénes somos → ServiciosTabbed
+ *             → Galería → Testimonios → CTA color → Contacto + Mapa → Footer
+ *
+ * INSTRUCCIONES PARA SOF.IA:
+ * 1. La sección "Historia" usa una cita o frase del dueño extraída del briefing
+ *    (campo "especial" o descripción). Si no hay nada personal, omitir esta sección
+ *    y pasar directo a ServiciosTabbed.
+ * 2. ServiciosTabbed: agrupar servicios en categorías lógicas.
+ *    Spa: "Faciales | Masajes | Manos y pies"
+ *    Nail: "Manos | Pies | Diseño especial"
+ *    Restaurante: "Entradas | Platos fuertes | Postres"
+ * 3. El HeroCinema es compacto (70vh) para que el contenido debajo
+ *    sea accesible rápido. NO usar min-height: 100svh en este template.
+ * 4. CTA variante 'color' usa --color-primary como fondo.
+ *    Verificar contraste del texto sobre ese color.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NavbarFlotante from '../components/NavbarFlotante.astro';
+import HeroCinema from '../components/HeroCinema.astro';
+import HistoriaFilosofia from '../components/HistoriaFilosofia.astro';
+import ServiciosTabbed from '../components/ServiciosTabbed.astro';
+import Gallery from '../components/Gallery.astro';
+import SocialProofResenas from '../components/SocialProofResenas.astro';
+import CTAPrincipal from '../components/CTAPrincipal.astro';
+import ContactoWhatsApp from '../components/ContactoWhatsApp.astro';
+import Footer from '../components/Footer.astro';
+import GoogleTagManager from '../components/GoogleTagManager.astro';
+
+// ─── DATOS DEL CLIENTE ────────────────────────────────────────────────────────
+
+const negocio = {
+  nombre:      'Monse Lashes Studio – Especialistas en Miradas',
+  descripcion: 'Estudio profesional dedicado al diseño de miradas a través de extensiones de pestañas de alta calidad, técnicas avanzadas de volumen y servicios de cuidado de cejas (brow lamination).',
+  telefono:    '5544231890',
+  whatsapp:    '5544231890',
+  direccion:   'Calle Hugonotes, Col. Miguel Hidalgo, Tláhuac, CDMX',
+  ciudad:      'Tláhuac, CDMX',
+  cp:          '13200',
+  horario:     'Lunes a viernes 10:00–19:00 h | Sábados 9:00–16:00 h | Domingos con cita previa',
+  tipoSchema:  'BeautySalon',
+  email:       undefined,
+  redes: [
+    { nombre: 'Instagram', url: 'https://instagram.com/monselashes.cdmx' },
+    { nombre: 'Facebook', url: 'https://facebook.com/MonseLashesStudio' },
+  ],
+};
+
+const seo = {
+  titulo:      'Monse Lashes Studio – Extensiones de Pestañas en Tláhuac',
+  descripcion: 'Especialistas en extensiones de pestañas, volumen ruso y laminado de cejas en Tláhuac. Reserva tu cita y transforma tu mirada con diseño personalizado.',
+  canonicalUrl: 'https://monselashes.weia.digital',
+  ogImagen:    'https://monselashes.weia.digital/og-default.jpg',
+};
+
+const tokens = {
+  tokenPrimary:  'oklch(60% 0.14 340)',
+  tokenSurface:  'oklch(98% 0.006 340)',
+  tokenText:     'oklch(20% 0.02 0)',
+  tokenCta:      'oklch(55% 0.16 340)',
+};
+
+// Perfil de movimiento — derivado de Energía calculada del briefing
+// E 1-2 → 'subtle' | E 3-4 → 'fluid' | E 5 → 'expressive'
+const motionProfile = 'fluid' as 'subtle' | 'fluid' | 'expressive';
+
+const fuentes = {
+  heading: 'Cormorant Garamond',
+  body:    'Inter',
+};
+
+// ─── CONTENIDO ────────────────────────────────────────────────────────────────
+
+const hero = {
+  titulo:    'Tu mirada, mi pasión. Diseño personalizado que transforma',
+  subtitulo: 'Especialistas en extensiones de pestañas y laminado de cejas en Tláhuac',
+  ctaTexto:  'Reserva tu cita',
+  ctaUrl:    `https://api.whatsapp.com/send?phone=521${negocio.whatsapp}&text=${encodeURIComponent('Hola, quiero reservar una cita en Monse Lashes Studio')}`,
+  imagenSrc: '/images/monse.webp',
+  imagenAlt: 'Monse Lashes Studio - Especialista aplicando extensiones de pestañas',
+  telefono:  undefined,
+};
+
+// Historia / quiénes somos
+// Si no hay info personal del dueño → poner tienHistoria: false
+const historia = {
+  tieneHistoria: true,
+  cita: 'Cada mirada cuenta una historia. Mi trabajo es realzar la tuya con precisión y cuidado.',
+  autor: 'Monse Lashes Studio',
+  textoApoyo: 'Somos especialistas en diseño de miradas, combinando técnicas avanzadas de volumen ruso con un enfoque personalizado. Cada cliente recibe atención detallada en un ambiente higiénico y profesional.',
+  imagenSrc: '/images/instalacion.webp',
+  imagenAlt: 'Interior del estudio Monse Lashes Studio - ambiente profesional y limpio',
+};
+
+// Servicios por categorías — ADAPTAR al sector
+const categorias = [
+  {
+    nombre: 'Extensiones de Pestañas',
+    icono: '👁️',
+    servicios: [
+      { nombre: 'Extensiones Clásicas (1x1)', precio: 650, descripcion: 'Pestaña natural por pestaña natural', duracion: '2-2.5 horas' },
+      { nombre: 'Extensiones Híbridas', precio: 800, descripcion: 'Mezcla de clásicas y volumen para un look completo' },
+      { nombre: 'Volumen Ruso (2D-3D)', precio: 1000, descripcion: 'Técnica avanzada para mayor densidad y drama' },
+      { nombre: 'Mega Volumen', precio: 1300, descripcion: 'Máximo impacto y densidad para miradas espectaculares' },
+      { nombre: 'Retoque', precio: 400, descripcion: 'Mantenimiento según semanas y técnica' },
+    ],
+  },
+  {
+    nombre: 'Tratamientos Especiales',
+    icono: '✨',
+    servicios: [
+      { nombre: 'Lash Lift (Rizado Permanente + Tinte)', precio: 500, descripcion: 'Realza tus pestañas naturales sin extensiones' },
+      { nombre: 'Laminado de Cejas + Diseño', precio: 600, descripcion: 'Brow lamination profesional con diseño personalizado' },
+      { nombre: 'Retiro Profesional de Pestañas', precio: 150, descripcion: 'Remoción segura y sin daño de extensiones' },
+    ],
+  },
+];
+
+const galeria = [
+  { src: '/images/diseño1.webp', alt: 'Diseño de extensiones de pestañas volumen ruso - trabajo profesional' },
+  { src: '/images/diseño2.webp', alt: 'Resultado de extensiones híbridas - mirada natural y completa' },
+  { src: '/images/ceja.webp', alt: 'Laminado de cejas profesional - diseño y cuidado de cejas' },
+  { src: '/images/espera.webp', alt: 'Área de espera del estudio - ambiente cómodo y acogedor' },
+  { src: '/images/instalacion.webp', alt: 'Instalación profesional del estudio - equipo especializado' },
+];
+
+const resenas: { nombre: string; texto: string; estrellas: number }[] = [
+  // No hay reseñas reales proporcionadas
+];
+
+const cta = {
+  titulo:    'Transforma tu mirada con diseño personalizado',
+  subtitulo: '¡15% de descuento en tu primer set completo de Extensiones de Volumen!',
+  ctaTexto:  'Aprovecha la promoción',
+  ctaUrl:    hero.ctaUrl,
+};
+
+const mapsEmbed = '[URL_MAPS_PENDIENTE]';
+const gtmId = '[GTM-XXXXXXX]';
+---
+
+{gtmId && <GoogleTagManager gtmId={gtmId} />}
+
+<BaseLayout
+  titulo={seo.titulo}
+  descripcion={seo.descripcion}
+  canonicalUrl={seo.canonicalUrl}
+  ogImagen={seo.ogImagen}
+  schema={{
+    nombre:      negocio.nombre,
+    descripcion: negocio.descripcion,
+    telefono:    negocio.telefono,
+    direccion:   negocio.direccion,
+    ciudad:      negocio.ciudad,
+    cp:          negocio.cp,
+    horario:     negocio.horario,
+    tipoNegocio: negocio.tipoSchema,
+  }}
+  telefono={negocio.whatsapp}
+  mensajeWa={`Hola, quiero reservar en ${negocio.nombre}`}
+  {...tokens}
+  motionProfile={motionProfile}
+  fuenteHeading={fuentes.heading}
+  fuenteBody={fuentes.body}
+>
+  {/* ── NAVBAR flotante (modo oscuro — sobre imagen del hero) ── */}
+  <NavbarFlotante
+    nombre={negocio.nombre}
+    ctaTexto={hero.ctaTexto}
+    ctaUrl={hero.ctaUrl}
+    modo="oscuro"
+    links={[
+      { texto: 'Servicios', href: '#servicios' },
+      { texto: 'Galería', href: '#galeria' },
+      { texto: 'Ubicación', href: '#ubicacion' },
+    ]}
+  />
+
+  {/* ── SECCIÓN 1: Hero cinema compacto (70vh) ── */}
+  <HeroCinema
+    titulo={hero.titulo}
+    subtitulo={hero.subtitulo}
+    ctaTexto={hero.ctaTexto}
+    ctaUrl={hero.ctaUrl}
+    imagenSrc={hero.imagenSrc}
+    imagenAlt={hero.imagenAlt}
+  />
+
+  {/* ── SECCIÓN 2: Historia / filosofía del negocio ── */}
+  {historia.tieneHistoria && (
+    <HistoriaFilosofia
+      cita={historia.cita}
+      autor={historia.autor}
+      textoApoyo={historia.textoApoyo}
+      imagenSrc={historia.imagenSrc}
+      imagenAlt={historia.imagenAlt}
+    />
+  )}
+
+  {/* ── SECCIÓN 3: Servicios por categorías ── */}
+  <section id="servicios">
+    <ServiciosTabbed
+      categorias={categorias}
+      titulo="Lo que hacemos"
+    />
+  </section>
+
+  {/* ── SECCIÓN 4: Galería ── */}
+  <section id="galeria">
+    <Gallery
+      imagenes={galeria}
+      titulo="Nuestro trabajo"
+      columnas={3}
+    />
+  </section>
+
+  {/* ── SECCIÓN 5: Testimonios (solo si hay reales) ── */}
+  {resenas.length > 0 && (
+    <SocialProofResenas
+      reseñas={resenas}
+      titulo="Lo que dicen nuestros clientes"
+    />
+  )}
+
+  {/* ── SECCIÓN 6: CTA con color primario ── */}
+  <CTAPrincipal
+    titulo={cta.titulo}
+    subtitulo={cta.subtitulo}
+    ctaTexto={cta.ctaTexto}
+    ctaUrl={cta.ctaUrl}
+    variante="color"
+  />
+
+  {/* ── SECCIÓN 7: Contacto + Mapa ── */}
+  <section id="ubicacion">
+    <ContactoWhatsApp
+      telefono={negocio.whatsapp}
+      direccion={negocio.direccion}
+      horario={negocio.horario}
+      titulo="Visítanos"
+      googleMapsEmbed={mapsEmbed}
+    />
+  </section>
+
+  {/* ── SECCIÓN 8: Footer ── */}
+  <Footer
+    negocio={negocio.nombre}
+    direccion={negocio.direccion}
+    telefono={negocio.telefono}
+    redes={negocio.redes}
+  />
+</BaseLayout>
+
